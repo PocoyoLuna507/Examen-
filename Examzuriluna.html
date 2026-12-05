@@ -560,6 +560,10 @@
       font-size: 0.9375rem;
     }
 
+    .btn-continue {
+      margin-top: 16px;
+    }
+
     .result-panel {
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-hairline);
@@ -973,10 +977,80 @@
               </label>
             </div>
           </div>
+
+          <div class="question-box">
+            <div class="question-title">4. Cuando ves un tablero, gráfico o modelo funcionando, ¿qué prefieres?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q4" value="V" checked>
+                <span>Ver cómo cambian los gráficos, colores o esquemas al mover parámetros.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q4" value="A">
+                <span>Escuchar a alguien explicar qué significa cada dato y por qué cambia.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">5. Al resolver un problema o proyecto en equipo, ¿qué te resulta más natural?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q5" value="V" checked>
+                <span>Armar un esquema, pizarra o flujo visual para ordenar las ideas.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q5" value="A">
+                <span>Hablarlo en grupo, debatir ideas o ir comentando cada paso en voz alta.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">6. Cuando estudias un concepto técnico nuevo, ¿qué recurso eliges primero?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q6" value="V" checked>
+                <span>Un diagrama de arquitectura, infografía o presentación visual.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q6" value="A">
+                <span>Una charla guiada, video explicativo narrado o debate técnico.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">7. Al tomar notas durante una clase o sesión de estudio, ¿qué haces?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q7" value="V" checked>
+                <span>Uso viñetas, cuadros, flechas y resaltadores de colores.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q7" value="A">
+                <span>Anoto palabras clave y resumo de memoria lo que se dijo.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">8. ¿Cómo fijas mejor un procedimiento o paso a paso?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q8" value="V" checked>
+                <span>Siguiendo un diagrama de flujo o secuencia visual numerada.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q8" value="A">
+                <span>Repitiendo los pasos en voz alta o explicándoselos a otra persona.</span>
+              </label>
+            </div>
+          </div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-submit" onclick="solicitarRecomendacion()">
-          Generar recomendación personalizada
+        <button type="button" class="btn btn-primary btn-submit" onclick="generarRecomendacion()">
+          Obtener recomendación personalizada
         </button>
 
         <div id="resultado-aprendo" class="result-panel spaced is-hidden"></div>
@@ -985,345 +1059,437 @@
   </main>
 
   <footer class="footer">
-    <strong>Adrián Luna</strong> &amp; <strong>Zurisadai Cuevas</strong> · Examen de Machine Learning
+    <strong>ML Studio</strong> · Proyecto Final IA Virtual · Adrián Luna &amp; Zurisadai Cuevas
   </footer>
 
   <script>
-    // Reemplaza por tu URL activa de ngrok (sin "/" al final)
-    const SERVIDOR = "https://shine-relocate-skipping.ngrok-free.dev";
-    const HEADERS_BASE = { "ngrok-skip-browser-warning": "true" };
+    // Reemplaza esta URL por la URL pública actual de ngrok al ejecutar en Colab
+    const NGROK_URL = "https://TU-URL-NGROK.ngrok-free.dev";
 
-    let detectorPreFiltro = null;
-    if (window.mobilenet) {
-      mobilenet.load().then(modelo => {
-        detectorPreFiltro = modelo;
-      }).catch(() => {
-        detectorPreFiltro = null;
-      });
+    const ESTADO_PERROS = {
+      modelo: null,
+      stream: null,
+      imagenBase64: null
+    };
+
+    const ADAPT_FIELDS = [
+      "Gender",
+      "Age",
+      "Education Level",
+      "Institution Type",
+      "IT Student",
+      "Location",
+      "Load-shedding",
+      "Financial Condition",
+      "Internet Type",
+      "Network Type",
+      "Class Duration",
+      "Self Lms",
+      "Device"
+    ];
+
+    function apiUrl(ruta) {
+      const base = NGROK_URL.trim().replace(/\/+$/, "");
+      return `${base}${ruta}`;
     }
 
-    const CLASES_PERRO_GATO = new Set([
-      "Chihuahua", "Japanese spaniel", "Maltese dog, Maltese terrier, Maltese", "Pekinese, Pekingese, Peke",
-      "Shih-Tzu", "Blenheim spaniel", "papillon", "toy terrier", "Rhodesian ridgeback",
-      "Afghan hound, Afghan", "basset, basset hound", "beagle", "bloodhound, sleuthhound", "bluetick",
-      "black-and-tan coonhound", "Walker hound, Walker foxhound", "English foxhound", "redbone",
-      "borzoi, Russian wolfhound", "Irish wolfhound", "Italian greyhound", "whippet",
-      "Ibizan hound, Ibizan Podenco", "Norwegian elkhound, elkhound", "otterhound, otter hound",
-      "Saluki, gazelle hound", "Scottish deerhound, deerhound", "Weimaraner",
-      "Staffordshire bullterrier, Staffordshire bull terrier",
-      "American Staffordshire terrier, Staffordshire terrier, American pit bull terrier, pit bull terrier",
-      "Bedlington terrier", "Border terrier", "Kerry blue terrier", "Irish terrier", "Norfolk terrier",
-      "Norwich terrier", "Yorkshire terrier", "wire-haired fox terrier", "Lakeland terrier",
-      "Sealyham terrier, Sealyham", "Airedale, Airedale terrier", "cairn, cairn terrier",
-      "Australian terrier", "Dandie Dinmont, Dandie Dinmont terrier", "Boston bull, Boston terrier",
-      "miniature schnauzer", "giant schnauzer", "standard schnauzer",
-      "Scotch terrier, Scottish terrier, Scottie", "Tibetan terrier, chrysanthemum dog",
-      "silky terrier, Sydney silky", "soft-coated wheaten terrier", "West Highland white terrier",
-      "Lhasa, Lhasa apso", "flat-coated retriever", "curly-coated retriever", "golden retriever",
-      "Labrador retriever", "Chesapeake Bay retriever", "German short-haired pointer",
-      "vizsla, Hungarian pointer", "English setter", "Irish setter, red setter", "Gordon setter",
-      "Brittany spaniel", "clumber, clumber spaniel", "English springer, English springer spaniel",
-      "Welsh springer spaniel", "cocker spaniel, English cocker spaniel, cocker", "Sussex spaniel",
-      "Irish water spaniel", "kuvasz", "schipperke", "groenendael", "malinois", "briard", "kelpie",
-      "komondor", "Old English sheepdog, bobtail", "Shetland sheepdog, Shetland sheep dog, Shetland",
-      "collie", "Border collie", "Bouvier des Flandres, Bouviers des Flandres", "Rottweiler",
-      "German shepherd, German shepherd dog, German police dog, alsatian", "Doberman, Doberman pinscher",
-      "miniature pinscher", "Greater Swiss Mountain dog", "Bernese mountain dog", "Appenzeller",
-      "EntleBucher", "boxer", "bull mastiff", "Tibetan mastiff", "French bulldog", "Great Dane",
-      "Saint Bernard, St Bernard", "Eskimo dog, husky", "malamute, malemute, Alaskan malamute",
-      "Siberian husky", "dalmatian, coach dog, carriage dog", "affenpinscher, monkey pinscher, monkey dog",
-      "basenji", "pug, pug-dog", "Leonberg", "Newfoundland, Newfoundland dog", "Great Pyrenees",
-      "Samoyed, Samoyede", "Pomeranian", "chow, chow chow", "keeshond", "Brabancon griffon",
-      "Pembroke, Pembroke Welsh corgi", "Cardigan, Cardigan Welsh corgi", "toy poodle", "miniature poodle",
-      "standard poodle", "Mexican hairless", "tabby, tabby cat", "tiger cat", "Persian cat",
-      "Siamese cat, Siamese", "Egyptian cat"
-    ]);
-
-    async function verificarEsMascota(imgElement) {
-      if (!detectorPreFiltro) return true;
-      const predicciones = await detectorPreFiltro.classify(imgElement, 50);
-      const probMascota = predicciones
-        .filter(p => CLASES_PERRO_GATO.has(p.className))
-        .reduce((acc, p) => acc + p.probability, 0);
-      return probMascota >= 0.10;
+    function escapeHtml(texto) {
+      return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    async function comprobarSalud() {
+    function setEstadoConexion(online, mensaje) {
       const pill = document.getElementById("status-pill");
-      const label = document.getElementById("status-text");
-      try {
-        const res = await fetch(`${SERVIDOR}/`, { headers: HEADERS_BASE });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        pill.className = "status-pill is-online";
-        label.textContent = "Backend en línea";
-      } catch {
-        pill.className = "status-pill is-offline";
-        label.textContent = "Backend sin conexión";
+      const text = document.getElementById("status-text");
+      pill.classList.remove("is-online", "is-offline");
+      if (online === true) {
+        pill.classList.add("is-online");
+      } else if (online === false) {
+        pill.classList.add("is-offline");
       }
+      text.textContent = mensaje;
     }
-    comprobarSalud();
 
-    function sincronizarEdad() {
-      const edadEstudiante = document.getElementById("Age")?.value;
-      const edadAprendo = document.getElementById("edad-aprendo");
-      if (edadEstudiante && edadAprendo) {
-        edadAprendo.value = edadEstudiante;
+    async function verificarConexion() {
+      if (!NGROK_URL || NGROK_URL.includes("TU-URL-NGROK")) {
+        setEstadoConexion(false, "Configura tu URL de ngrok");
+        return;
+      }
+      try {
+        const res = await fetch(apiUrl("/api/health"), {
+          headers: { "ngrok-skip-browser-warning": "true" }
+        });
+        if (res.ok) {
+          setEstadoConexion(true, "Backend conectado");
+        } else {
+          setEstadoConexion(false, `Servidor HTTP ${res.status}`);
+        }
+      } catch (_) {
+        setEstadoConexion(false, "Sin enlace con Colab");
       }
     }
 
     function cambiarModelo(modelo) {
-      document.getElementById("panel-perros").classList.toggle("is-hidden", modelo !== "perros");
-      document.getElementById("panel-estudiante").classList.toggle("is-hidden", modelo !== "estudiante");
-      document.getElementById("panel-aprendo").classList.toggle("is-hidden", modelo !== "aprendo");
+      const tabs = {
+        perros: document.getElementById("tab-perros"),
+        estudiante: document.getElementById("tab-estudiante"),
+        aprendo: document.getElementById("tab-aprendo")
+      };
+      const panels = {
+        perros: document.getElementById("panel-perros"),
+        estudiante: document.getElementById("panel-estudiante"),
+        aprendo: document.getElementById("panel-aprendo")
+      };
 
-      document.getElementById("tab-perros").classList.toggle("is-active", modelo === "perros");
-      document.getElementById("tab-estudiante").classList.toggle("is-active", modelo === "estudiante");
-      document.getElementById("tab-aprendo").classList.toggle("is-active", modelo === "aprendo");
+      Object.keys(panels).forEach((key) => {
+        const activo = key === modelo;
+        tabs[key].classList.toggle("is-active", activo);
+        panels[key].classList.toggle("is-hidden", !activo);
+      });
 
-      if (modelo !== "perros") detenerCamara();
+      if (modelo !== "perros") {
+        detenerCamara();
+      }
+    }
+
+    function irAComoAprendo() {
+      cambiarModelo("aprendo");
+      const panel = document.getElementById("panel-aprendo");
+      if (panel) {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function sincronizarEdad() {
+      const edadAdapt = document.getElementById("Age").value;
+      const edadAprendo = document.getElementById("edad-aprendo");
+      if (edadAprendo && edadAdapt) {
+        edadAprendo.value = edadAdapt;
+      }
     }
 
     function cambiarModoImagen(modo) {
-      document.getElementById("zona-archivo").classList.toggle("is-hidden", modo !== "subir");
-      document.getElementById("zona-camara").classList.toggle("is-hidden", modo !== "camara");
-      document.getElementById("btn-modo-subir").classList.toggle("is-active", modo === "subir");
-      document.getElementById("btn-modo-camara").classList.toggle("is-active", modo === "camara");
-      if (modo === "subir") detenerCamara();
-    }
+      const btnSubir = document.getElementById("btn-modo-subir");
+      const btnCamara = document.getElementById("btn-modo-camara");
+      const zonaArchivo = document.getElementById("zona-archivo");
+      const zonaCamara = document.getElementById("zona-camara");
 
-    const dropzone = document.getElementById("zona-archivo");
-    ["dragenter", "dragover"].forEach(evt => {
-      dropzone.addEventListener(evt, e => {
-        e.preventDefault();
-        dropzone.classList.add("is-dragover");
-      });
-    });
-    ["dragleave", "drop"].forEach(evt => {
-      dropzone.addEventListener(evt, e => {
-        e.preventDefault();
-        dropzone.classList.remove("is-dragover");
-      });
-    });
-    dropzone.addEventListener("drop", e => {
-      const archivo = e.dataTransfer?.files?.[0];
-      if (archivo && archivo.type.startsWith("image/")) {
-        enviarImagen(archivo);
+      const esCamara = modo === "camara";
+      btnSubir.classList.toggle("is-active", !esCamara);
+      btnCamara.classList.toggle("is-active", esCamara);
+      zonaArchivo.classList.toggle("is-hidden", esCamara);
+      zonaCamara.classList.toggle("is-hidden", !esCamara);
+
+      if (!esCamara) {
+        detenerCamara();
       }
-    });
-
-    function analizarArchivoSeleccionado() {
-      const archivo = document.getElementById("foto").files[0];
-      if (archivo) enviarImagen(archivo);
     }
-
-    let streamActivo = null;
 
     async function encenderCamara() {
-      const box = document.getElementById("resultado-perros");
-      const wrap = document.getElementById("vision-resultado-wrap");
+      const video = document.getElementById("video");
       try {
-        streamActivo = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        document.getElementById("video").srcObject = streamActivo;
-      } catch {
-        wrap.classList.remove("is-hidden");
-        box.className = "result-panel is-err";
-        box.textContent = "No fue posible acceder a la cámara. Revisa los permisos del navegador.";
+        detenerCamara();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        ESTADO_PERROS.stream = stream;
+        video.srcObject = stream;
+      } catch (err) {
+        mostrarErrorPerros(`No se pudo acceder a la cámara: ${err.message || "permiso denegado"}`);
       }
     }
 
     function detenerCamara() {
-      if (streamActivo) {
-        streamActivo.getTracks().forEach(t => t.stop());
-        streamActivo = null;
+      if (ESTADO_PERROS.stream) {
+        ESTADO_PERROS.stream.getTracks().forEach((t) => t.stop());
+        ESTADO_PERROS.stream = null;
       }
-      const vid = document.getElementById("video");
-      if (vid) vid.srcObject = null;
     }
 
     function capturarFoto() {
       const video = document.getElementById("video");
-      const wrap = document.getElementById("vision-resultado-wrap");
-      const box = document.getElementById("resultado-perros");
-
-      if (!streamActivo || !video.videoWidth || !video.videoHeight) {
-        wrap.classList.remove("is-hidden");
-        box.className = "result-panel is-err";
-        box.textContent = "Primero activa la cámara y espera a que aparezca la imagen antes de capturar.";
+      if (!video.videoWidth || !video.videoHeight) {
+        mostrarErrorPerros("Primero activa la cámara para capturar una imagen.");
         return;
       }
-
       const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext("2d").drawImage(video, 0, 0);
-
-      canvas.toBlob(blob => {
-        if (!blob || blob.size < 2000) {
-          wrap.classList.remove("is-hidden");
-          box.className = "result-panel is-err";
-          box.textContent = "No se pudo capturar una fotografía válida desde la cámara.";
-          return;
-        }
-        enviarImagen(blob);
-      }, "image/jpeg", 0.92);
+      canvas.width = 100;
+      canvas.height = 100;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, 100, 100);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      enviarImagenClasificacion(dataUrl);
     }
 
-    function barraHtml(etiqueta, porcentaje) {
-      const pct = Math.max(0, Math.min(100, Number(porcentaje) || 0)).toFixed(1);
-      return `
-        <div class="metric-row">
-          <div class="metric-meta">
-            <span>${etiqueta}</span>
-            <span class="metric-val">${pct}%</span>
-          </div>
-          <div class="metric-track">
-            <div class="metric-fill" style="width: ${pct}%"></div>
-          </div>
-        </div>
-      `;
+    function analizarArchivoSeleccionado() {
+      const input = document.getElementById("foto");
+      const archivo = input.files && input.files[0];
+      if (!archivo) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 100;
+          canvas.height = 100;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 100, 100);
+          enviarImagenClasificacion(canvas.toDataURL("image/jpeg", 0.9));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(archivo);
     }
 
-    function enviarImagen(archivo) {
+    function mostrarErrorPerros(mensaje) {
       const wrap = document.getElementById("vision-resultado-wrap");
-      const img = document.getElementById("vista-previa");
+      const box = document.getElementById("resultado-perros");
+      wrap.classList.remove("is-hidden");
+      box.className = "result-panel is-err";
+      box.innerHTML = `<div class="result-kicker">Error de clasificación</div><div>${escapeHtml(mensaje)}</div>`;
+    }
+
+    async function enviarImagenClasificacion(base64Data) {
+      const wrap = document.getElementById("vision-resultado-wrap");
+      const preview = document.getElementById("vista-previa");
       const box = document.getElementById("resultado-perros");
 
+      preview.src = base64Data;
       wrap.classList.remove("is-hidden");
       box.className = "result-panel";
-      box.textContent = "Analizando imagen...";
+      box.innerHTML = `<div class="result-kicker">Procesando</div><div>Analizando imagen con el modelo...</div>`;
 
-      const lector = new FileReader();
-      lector.onload = () => {
-        img.src = lector.result;
-        img.onload = async () => {
-          const esMascota = await verificarEsMascota(img);
-          if (!esMascota) {
-            box.className = "result-panel is-err";
-            box.textContent = "La imagen no parece contener un perro ni un gato. Prueba con otra fotografía.";
-            return;
-          }
+      try {
+        const res = await fetch(apiUrl("/api/perros-gatos"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true"
+          },
+          body: JSON.stringify({ image: base64Data })
+        });
 
-          const formData = new FormData();
-          formData.append("imagen", archivo, archivo.name || "captura.jpg");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
 
-          try {
-            const res = await fetch(`${SERVIDOR}/api/perros-gatos`, {
-              method: "POST",
-              headers: HEADERS_BASE,
-              body: formData
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        const etiqueta = data.clase || data.prediccion || data.label || "Resultado";
+        const probPerro = Number(data.prob_perro ?? data.perro ?? 0);
+        const probGato = Number(data.prob_gato ?? data.gato ?? 0);
+        const pctPerro = (probPerro <= 1 ? probPerro * 100 : probPerro).toFixed(1);
+        const pctGato = (probGato <= 1 ? probGato * 100 : probGato).toFixed(1);
 
-            const probPerro = Number(data.prob_perro ?? 0);
-            const probGato = Number(data.prob_gato ?? (100 - probPerro));
-
-            box.className = "result-panel is-ok";
-            box.innerHTML = `
-              <div class="result-kicker">Predicción del modelo</div>
-              <div class="result-headline">${data.prediccion || "Resultado"}</div>
-              ${barraHtml("Perro", probPerro)}
-              ${barraHtml("Gato", probGato)}
-            `;
-          } catch (err) {
-            box.className = "result-panel is-err";
-            box.textContent = "Error al clasificar la imagen: " + err.message;
-          }
-        };
-      };
-      lector.readAsDataURL(archivo);
+        box.className = "result-panel is-ok";
+        box.innerHTML = `
+          <div class="result-kicker">Predicción del modelo</div>
+          <div class="result-headline">${escapeHtml(etiqueta)}</div>
+          <div class="metric-row">
+            <div class="metric-meta"><span>Perro</span><span class="metric-val">${pctPerro}%</span></div>
+            <div class="metric-track"><div class="metric-fill" style="width:${Math.min(100, Math.max(0, pctPerro))}%"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-meta"><span>Gato</span><span class="metric-val">${pctGato}%</span></div>
+            <div class="metric-track"><div class="metric-fill" style="width:${Math.min(100, Math.max(0, pctGato))}%"></div></div>
+          </div>
+        `;
+      } catch (err) {
+        mostrarErrorPerros(`No se pudo clasificar la imagen: ${err.message}`);
+      }
     }
 
     async function evaluarAdaptabilidad() {
       const box = document.getElementById("resultado-estudiante");
       box.classList.remove("is-hidden");
       box.className = "result-panel spaced";
-      box.textContent = "Calculando adaptabilidad...";
-
-      const campos = [
-        "Gender", "Age", "Education Level", "Institution Type", "IT Student",
-        "Location", "Load-shedding", "Financial Condition", "Internet Type",
-        "Network Type", "Class Duration", "Self Lms", "Device"
-      ];
+      box.innerHTML = `<div class="result-kicker">Evaluando perfil</div><div>Calculando nivel de adaptabilidad...</div>`;
 
       const payload = {};
-      campos.forEach(id => {
-        payload[id] = document.getElementById(id).value;
+      ADAPT_FIELDS.forEach((campo) => {
+        const el = document.getElementById(campo);
+        payload[campo] = el ? el.value : "";
       });
 
       try {
-        const res = await fetch(`${SERVIDOR}/api/adaptabilidad`, {
+        const res = await fetch(apiUrl("/api/adaptabilidad"), {
           method: "POST",
-          headers: { ...HEADERS_BASE, "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true"
+          },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
 
-        const nivelDetectado = data.prediccion || data.nivel || "Moderate";
-        const nivelAprendo = document.getElementById("nivel-aprendo");
-        if (["Low", "Moderate", "High"].includes(nivelDetectado) && nivelAprendo) {
-          nivelAprendo.value = nivelDetectado;
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
+
+        const nivelRaw = String(data.adaptabilidad || data.nivel || data.prediccion || "Moderate");
+        const nivelNormalizado = ["Low", "Moderate", "High"].find(
+          (n) => n.toLowerCase() === nivelRaw.toLowerCase()
+        ) || "Moderate";
+
+        const selectNivel = document.getElementById("nivel-aprendo");
+        if (selectNivel) {
+          selectNivel.value = nivelNormalizado;
         }
         sincronizarEdad();
 
-        let barras = "";
-        if (data.probabilidades && typeof data.probabilidades === "object") {
-          barras = Object.entries(data.probabilidades)
-            .map(([k, v]) => barraHtml(k, Number(v) * (Number(v) <= 1 ? 100 : 1)))
-            .join("");
-        }
+        const probs = data.probabilidades || {};
+        const rowsHtml = ["Low", "Moderate", "High"].map((k) => {
+          const valRaw = Number(probs[k] ?? probs[k.toLowerCase()] ?? 0);
+          const pct = (valRaw <= 1 ? valRaw * 100 : valRaw).toFixed(1);
+          return `
+            <div class="metric-row">
+              <div class="metric-meta"><span>${k}</span><span class="metric-val">${pct}%</span></div>
+              <div class="metric-track"><div class="metric-fill" style="width:${Math.min(100, Math.max(0, pct))}%"></div></div>
+            </div>
+          `;
+        }).join("");
 
         box.className = "result-panel spaced is-ok";
         box.innerHTML = `
-          <div class="result-kicker">Nivel estimado</div>
-          <div class="result-headline">${nivelDetectado}</div>
-          ${barras}
+          <div class="result-kicker">Resultado · Sincronizado con Cómo aprendo</div>
+          <div class="result-headline">Adaptabilidad: ${escapeHtml(nivelRaw)}</div>
+          ${rowsHtml}
+          <button type="button" class="btn btn-primary btn-continue" onclick="irAComoAprendo()">
+            Continuar: ¿cómo aprendo mejor?
+          </button>
         `;
       } catch (err) {
         box.className = "result-panel spaced is-err";
-        box.textContent = "Error al evaluar adaptabilidad: " + err.message;
+        box.innerHTML = `<div class="result-kicker">Error de predicción</div><div>${escapeHtml(err.message)}</div>`;
       }
     }
 
-    async function solicitarRecomendacion() {
+    function obtenerRespuestasCuestionario() {
+      const respuestas = {};
+      for (let i = 1; i <= 8; i++) {
+        const marcada = document.querySelector(`input[name="q${i}"]:checked`);
+        respuestas[`q${i}`] = marcada ? marcada.value : "V";
+      }
+      return respuestas;
+    }
+
+    async function generarRecomendacion() {
       const box = document.getElementById("resultado-aprendo");
       box.classList.remove("is-hidden");
       box.className = "result-panel spaced";
-      box.textContent = "Generando recomendación con el SBC y Gemini...";
+      box.innerHTML = `<div class="result-kicker">SBC + Gemini</div><div>Generando recomendación personalizada...</div>`;
 
-      const respuestas = ["q1", "q2", "q3"].map(nombre => {
-        const sel = document.querySelector(`input[name="${nombre}"]:checked`);
-        return sel ? sel.value : "V";
-      });
+      const nivel = document.getElementById("nivel-aprendo").value;
+      const edad = document.getElementById("edad-aprendo").value;
+      const respuestas = obtenerRespuestasCuestionario();
 
-      const payload = {
-        respuestas,
-        nivel: document.getElementById("nivel-aprendo").value,
-        edad: document.getElementById("edad-aprendo").value
-      };
+      const valores = Object.values(respuestas);
+      const conteoV = valores.filter((v) => v === "V").length;
+      const conteoA = valores.filter((v) => v === "A").length;
+      const estiloInferido = conteoV >= conteoA ? "Visual" : "Auditivo";
 
+      let response;
       try {
-        const res = await fetch(`${SERVIDOR}/api/recomendacion`, {
+        response = await fetch(apiUrl("/api/recomendacion"), {
           method: "POST",
-          headers: { ...HEADERS_BASE, "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true"
+          },
+          body: JSON.stringify({
+            nivel_adaptabilidad: nivel,
+            edad: edad,
+            estilo_aprendizaje: estiloInferido,
+            conteo_visual: conteoV,
+            conteo_auditivo: conteoA,
+            respuestas: respuestas
+          })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-
-        box.className = "result-panel spaced is-ok";
-        box.innerHTML = `
-          <div class="result-kicker">Estilo detectado: ${data.estilo || "visual"}</div>
-          <div class="result-headline">Plan de estudio recomendado</div>
-          <div class="rec-text">${data.recomendacion || ""}</div>
-          ${data.prompt ? `<div class="prompt-box">Prompt enviado:\n${data.prompt}</div>` : ""}
-        `;
-      } catch (err) {
+      } catch (networkErr) {
         box.className = "result-panel spaced is-err";
-        box.textContent = "Error al obtener recomendación: " + err.message;
+        box.innerHTML = `
+          <div class="result-kicker">Error de red</div>
+          <div>No se pudo establecer comunicación con el servidor. Verifica tu conexión a internet, que el enlace de ngrok esté activo y que no haya bloqueos de red o CORS.</div>
+        `;
+        return;
       }
+
+      const rawText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        box.className = "result-panel spaced is-err";
+        box.innerHTML = `
+          <div class="result-kicker">Respuesta inválida (SyntaxError)</div>
+          <div>El servidor devolvió un contenido que no es JSON válido. Esto suele ocurrir cuando el enlace de ngrok caducó, está inactivo o devuelve una página de aviso/error en lugar de la API de Flask.</div>
+        `;
+        return;
+      }
+
+      if (!response.ok) {
+        box.className = "result-panel spaced is-err";
+        if (response.status === 404) {
+          box.innerHTML = `
+            <div class="result-kicker">Ruta no encontrada (HTTP 404)</div>
+            <div>La ruta <code>/api/recomendacion</code> no está disponible en el backend actual. Revisa si reiniciaste la sesión de Google Colab y vuelve a ejecutar todas las celdas en orden.</div>
+          `;
+        } else {
+          const detalle = data && (data.error || data.mensaje || data.message)
+            ? ` Detalle: ${escapeHtml(data.error || data.mensaje || data.message)}.`
+            : "";
+          box.innerHTML = `
+            <div class="result-kicker">Error del servidor (HTTP ${response.status})</div>
+            <div>Ocurrió un problema al procesar la recomendación en Colab (revisa los logs de Flask o la configuración de la clave de Gemini).${detalle}</div>
+          `;
+        }
+        return;
+      }
+
+      const estiloFinal = data.estilo || data.estilo_aprendizaje || estiloInferido;
+      const recomendacion = data.recomendacion || data.respuesta || data.texto || "Sin recomendación devuelta.";
+      const promptUsado = data.prompt_sbc || data.prompt || "";
+
+      box.className = "result-panel spaced is-ok";
+      box.innerHTML = `
+        <div class="result-kicker">Estilo identificado · ${escapeHtml(estiloFinal)} (${conteoV}V / ${conteoA}A)</div>
+        <div class="result-headline">Ruta sugerida · ${escapeHtml(nivel)} (${escapeHtml(edad)} años)</div>
+        <div class="rec-text">${escapeHtml(recomendacion)}</div>
+        ${promptUsado ? `<div class="prompt-box">${escapeHtml(promptUsado)}</div>` : ""}
+      `;
     }
+
+    const dropzone = document.getElementById("zona-archivo");
+    if (dropzone) {
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        const archivo = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!archivo) return;
+        const input = document.getElementById("foto");
+        const dt = new DataTransfer();
+        dt.items.add(archivo);
+        input.files = dt.files;
+        analizarArchivoSeleccionado();
+      });
+    }
+
+    window.addEventListener("beforeunload", detenerCamara);
+    verificarConexion();
   </script>
 </body>
 </html>
