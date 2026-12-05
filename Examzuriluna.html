@@ -973,6 +973,76 @@
               </label>
             </div>
           </div>
+
+          <div class="question-box">
+            <div class="question-title">4. Cuando ves un tablero, gráfico o modelo funcionando, ¿qué prefieres?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q4" value="V" checked>
+                <span>Ver cómo cambian los gráficos, colores o esquemas al mover parámetros.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q4" value="A">
+                <span>Escuchar a alguien explicar qué significa cada dato y por qué cambia.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">5. Al resolver un problema o proyecto en equipo, ¿qué te resulta más natural?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q5" value="V" checked>
+                <span>Armar un esquema, pizarra o flujo visual para ordenar las ideas.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q5" value="A">
+                <span>Hablarlo en grupo, debatir ideas o ir comentando cada paso en voz alta.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">6. Cuando estudias un concepto técnico nuevo, ¿qué recurso eliges primero?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q6" value="V" checked>
+                <span>Un diagrama de arquitectura, infografía o presentación visual.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q6" value="A">
+                <span>Una charla grabada, explicación guiada o conversación con alguien.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">7. Al tomar notas durante una clase o reunión, ¿qué haces?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q7" value="V" checked>
+                <span>Uso flechas, cuadros, resaltados o mapas mentales.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q7" value="A">
+                <span>Escribo ideas clave mientras escucho y luego las repaso en voz alta.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="question-box">
+            <div class="question-title">8. Si tienes que presentar o explicar algo que aprendiste, ¿cómo te sientes más cómodo?</div>
+            <div class="options-row">
+              <label class="option-card">
+                <input type="radio" name="q8" value="V" checked>
+                <span>Mostrando ejemplos visuales, diapositivas o esquemas en pantalla.</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="q8" value="A">
+                <span>Contándolo de forma hablada y respondiendo preguntas de viva voz.</span>
+              </label>
+            </div>
+          </div>
         </div>
 
         <button type="button" class="btn btn-primary btn-submit" onclick="solicitarRecomendacion()">
@@ -1292,7 +1362,7 @@
       box.className = "result-panel spaced";
       box.textContent = "Generando recomendación con el SBC y Gemini...";
 
-      const respuestas = ["q1", "q2", "q3"].map(nombre => {
+      const respuestas = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"].map(nombre => {
         const sel = document.querySelector(`input[name="${nombre}"]:checked`);
         return sel ? sel.value : "V";
       });
