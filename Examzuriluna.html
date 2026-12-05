@@ -560,6 +560,17 @@
       font-size: 0.9375rem;
     }
 
+    .btn-continue {
+      margin-top: 16px;
+      background: var(--ink-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(11, 17, 32, 0.08), 0 6px 14px -4px rgba(11, 17, 32, 0.28);
+    }
+
+    .btn-continue:hover {
+      background: #1e293b;
+    }
+
     .result-panel {
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-hairline);
@@ -1153,6 +1164,12 @@
       if (modelo !== "perros") detenerCamara();
     }
 
+    function continuarAComoAprendo() {
+      sincronizarEdad();
+      cambiarModelo("aprendo");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function cambiarModoImagen(modo) {
       document.getElementById("zona-archivo").classList.toggle("is-hidden", modo !== "subir");
       document.getElementById("zona-camara").classList.toggle("is-hidden", modo !== "camara");
@@ -1383,6 +1400,9 @@
           <div class="result-kicker">Nivel estimado</div>
           <div class="result-headline">${nivelDetectado}</div>
           ${barras}
+          <button type="button" class="btn btn-continue" onclick="continuarAComoAprendo()">
+            Continuar a Cómo aprendo →
+          </button>
         `;
       } catch (err) {
         box.className = "result-panel spaced is-err";
@@ -1413,19 +1433,42 @@
           headers: { ...HEADERS_BASE, "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          const errParse = new SyntaxError("Respuesta no válida en formato JSON");
+          errParse.status = res.status;
+          throw errParse;
+        }
+
+        if (!res.ok) {
+          const errHttp = new Error(data.error || ("HTTP " + res.status));
+          errHttp.status = res.status;
+          throw errHttp;
+        }
 
         box.className = "result-panel spaced is-ok";
         box.innerHTML = `
           <div class="result-kicker">Estilo detectado: ${data.estilo || "visual"}</div>
           <div class="result-headline">Plan de estudio recomendado</div>
           <div class="rec-text">${formatearMarkdownBasico(data.recomendacion || "")}</div>
-          ${data.prompt ? `<div class="prompt-box">Prompt enviado:\n${data.prompt}</div>` : ""}
+          ${data.prompt ? `<div class="prompt-box">Prompt enviado:
+${data.prompt}</div>` : ""}
         `;
       } catch (err) {
         box.className = "result-panel spaced is-err";
-        box.textContent = "Error al obtener recomendación: " + err.message;
+        if (err instanceof SyntaxError) {
+          box.textContent = "Respuesta inválida del servidor (SyntaxError): verifica que el enlace de ngrok esté activo y no esté devolviendo una página HTML de aviso o error.";
+        } else if (err.status === 404) {
+          box.textContent = "Error HTTP 404: la ruta /api/recomendacion no está cargada en el servidor. Reinicia la sesión de Colab y ejecuta las celdas en orden.";
+        } else if (typeof err.status === "number") {
+          box.textContent = `Error en el servidor de Colab (HTTP ${err.status}): ${err.message}`;
+        } else {
+          box.textContent = "Error de red al conectar con /api/recomendacion: verifica tu conexión a internet y que el túnel de ngrok esté en ejecución.";
+        }
       }
     }
   </script>
